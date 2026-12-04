@@ -5,7 +5,7 @@ import { Handler } from 'express';
 import express from 'express';
 import nock from 'nock';
 import got, { CancelableRequest } from 'got';
-import { createJwt } from 'access-token-jwt/test/helpers';
+import { createJwt, createJwtWithKey } from 'access-token-jwt/test/helpers';
 import {
   auth,
   AuthOptions,
@@ -150,6 +150,40 @@ describe('index', () => {
   it('should succeed for authenticated requests', async () => {
     const jwt = await createJwt();
     const baseUrl = await setup();
+    const response = await got(baseUrl, {
+      headers: { authorization: `Bearer ${jwt}` },
+      responseType: 'json',
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toHaveProperty(
+      'payload',
+      expect.objectContaining({
+        iss: 'https://issuer.example.com/',
+      })
+    );
+  });
+
+  it('should succeed for authenticated requests when the JWKS also contains an AKP key and an unknown kty', async () => {
+    const { jwt, publicKeyJwk } = await createJwtWithKey();
+    nock('https://issuer.example.com')
+      .get('/jwks.json')
+      .reply(200, {
+        keys: [
+          {
+            kty: 'AKP',
+            alg: 'ML-DSA-65',
+            kid: 'akp-key',
+            pub: randomBytes(1952).toString('base64url'),
+          },
+          { kty: 'XYZ', kid: 'unknown-key', use: 'sig' },
+          publicKeyJwk,
+        ],
+      });
+    const baseUrl = await setup({
+      jwksUri: 'https://issuer.example.com/jwks.json',
+      issuer: 'https://issuer.example.com/',
+      issuerBaseURL: undefined,
+    });
     const response = await got(baseUrl, {
       headers: { authorization: `Bearer ${jwt}` },
       responseType: 'json',
