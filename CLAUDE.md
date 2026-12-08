@@ -23,11 +23,11 @@ Apply these on every task in this repo — they keep changes correct, small, and
 
 **node-oauth2-jwt-bearer** is a monorepo whose published package, `express-oauth2-jwt-bearer`, is authentication middleware for Express.js that validates JWT bearer access tokens.
 
-- **Language:** TypeScript (compiled to CommonJS)
-- **Tech Stack:** npm workspaces (monorepo) · `jose` v4 (JWT/JWKS verification) · Express (peer, via the middleware package) · Jest + ts-jest · Rollup (published bundle) / `tsc` (internal packages)
+- **Language:** TypeScript (published as an ES module; CommonJS apps `require()` it on Node 22.12+)
+- **Tech Stack:** npm workspaces (monorepo) · `jose` v6 (JWT/JWKS verification) · Express (peer, via the middleware package) · Jest + ts-jest · Rollup (published bundle) / `tsc` (internal packages)
 - **Package Manager:** npm (requires `npm >= 7.14` for workspaces)
-- **Minimum Platform Version:** Node.js — the published package supports `^12.19 || ^14.15 || ^16.13 || ^18.12 || ^20.2 || ^22.1 || ^24 || ^26` (see each package's `engines`); CI builds/tests on Node 20/22/24/26
-- **Dependencies:** runtime `jose` 4 only · dev: Jest, ts-jest, nock, sinon, ESLint, Prettier, Rollup — see each `packages/*/package.json`
+- **Minimum Platform Version:** Node.js — the published package supports `^22.12 || ^24 || ^26` (see each package's `engines`); CI builds/tests on Node 22/24/26
+- **Dependencies:** runtime `jose` 6 only · dev: Jest, ts-jest, nock, sinon, ESLint, Prettier, Rollup — see each `packages/*/package.json`
 
 ---
 
@@ -128,7 +128,7 @@ See [references/testing.md](references/testing.md) for conventions, cross-packag
 
 ## Code Style
 
-TypeScript, CommonJS output. Prettier-enforced: **single quotes, 80-column print width**. ESLint uses `@typescript-eslint` recommended per package (`.eslintrc`), and `npm run lint` runs with `--fix`.
+TypeScript, ES module output. Prettier-enforced: **single quotes, 80-column print width**. ESLint uses `@typescript-eslint` recommended per package (`.eslintrc`), and `npm run lint` runs with `--fix`.
 
 See [references/code-style.md](references/code-style.md) for naming, patterns, and good/bad examples. Read before writing non-trivial new code.
 

@@ -22,7 +22,9 @@
 
 This package supports the following tooling versions:
 
-- Node.js: `^12.19.0 || ^14.15.0 || ^16.13.0 || ^18.12.0 || ^20.2.0 || ^22.1.0 || ^24.0.0 || ^26.0.0`
+- Node.js: `^22.12.0 || ^24.0.0 || ^26.0.0`
+
+This package is an ES module. Applications written as ES modules `import` it as usual. CommonJS applications can keep using `require('express-oauth2-jwt-bearer')`, because these Node.js versions can `require()` an ES module without a flag. Earlier Node.js versions cannot, and fail with `ERR_REQUIRE_ESM`.
 
 ### Installation
 
