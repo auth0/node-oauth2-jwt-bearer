@@ -10,7 +10,7 @@ There is no separate CI `format` step — Prettier conventions are folded into w
 
 ## Naming & module conventions
 
-- TypeScript compiled to CommonJS (`main: dist/index.js`, `types: dist/index.d.ts`).
+- The published package is an ES module (`type: module`, `exports` with `types` and `default`, `main: dist/index.js`, `types: dist/index.d.ts`). The internal packages are compiled by `tsc` and bundled into it by Rollup.
 - File names are kebab-case (`get-token.ts`, `jwt-verifier.ts`, `dpop-verifier.ts`).
 - `camelCase` for functions/variables, `PascalCase` for types/interfaces/classes and error types (`InvalidTokenError`, `AuthOptions`).
 - Public exports flow through each package's `src/index.ts`; the middleware re-exports selected symbols from `access-token-jwt` (aliasing internals with a leading `_`).
