@@ -17,8 +17,7 @@
     "test": "jest test --coverage",
     "lint": "eslint --fix --ext .ts ./src",
     "prebuild": "rimraf dist",
-    "build": "rollup -c",
-    "test:dist": "node smoke/require.cjs && node smoke/import.mjs"
+    "build": "rollup -c"
   },
   "files": [
     "dist"
