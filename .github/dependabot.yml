@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: 'weekly'
     groups:
+      sdk-actions:
+        patterns:
+          - 'auth0/sdk-actions*'
       github-actions:
         patterns:
           - '*'
