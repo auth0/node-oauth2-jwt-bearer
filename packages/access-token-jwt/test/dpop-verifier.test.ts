@@ -29,7 +29,7 @@ import sinon from 'sinon';
 
 let jwt: string;
 let jwk: JWK;
-let privateKey: import('jose').KeyLike;
+let privateKey: import('jose').CryptoKey;
 let thumbprint: string;
 let method: string;
 let url: string;
@@ -673,7 +673,7 @@ describe('verifyProof', () => {
       InvalidProofError
     );
     await expect(verifyProof(proof, ['ES256'])).rejects.toThrow(
-      /Failed to verify DPoP proof|"alg" \(Algorithm\) Header Parameter not allowed/
+      /Failed to verify DPoP proof|"alg" \(Algorithm\) Header Parameter value not allowed/
     );
   });
 
@@ -779,7 +779,7 @@ describe('verifyDPoP', () => {
     const fn = verifyDPoP(createOptions({ supportedAlgorithms: ['ES256'] }));
     await expect(fn).rejects.toThrow(InvalidProofError);
     await expect(fn).rejects.toThrow(
-      /Failed to verify DPoP proof|"alg" \(Algorithm\) Header Parameter not allowed/
+      /Failed to verify DPoP proof|"alg" \(Algorithm\) Header Parameter value not allowed/
     );
   });
 

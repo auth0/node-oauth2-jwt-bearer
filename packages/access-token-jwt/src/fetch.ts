@@ -28,32 +28,52 @@ const protocols: {
 export interface FetchOptions {
   agent?: HttpAgent | HttpsAgent;
   timeoutDuration?: number;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
 }
 
-const fetch = async <TResponse>(
+export interface RawResponse {
+  statusCode: number | undefined;
+  body: Uint8Array;
+}
+
+// Performs the request and returns the status and the unparsed body, leaving
+// the interpretation of both to the caller.
+export const request = async (
   url: URL,
-  { agent, timeoutDuration: timeout }: FetchOptions
-): Promise<TResponse> => {
+  { agent, timeoutDuration: timeout, headers, signal }: FetchOptions
+): Promise<RawResponse> => {
   const req = protocols[url.protocol](url.href, {
     agent,
     timeout,
+    headers,
+    signal,
   });
 
   const [response] = <[IncomingMessage]>await once(req, 'response');
-
-  if (response.statusCode !== 200) {
-    throw new Error(
-      `Failed to fetch ${url.href}, responded with ${response.statusCode}`
-    );
-  }
 
   const parts = [];
   for await (const part of response) {
     parts.push(part);
   }
 
+  return { statusCode: response.statusCode, body: concat(...parts) };
+};
+
+const fetch = async <TResponse>(
+  url: URL,
+  options: FetchOptions
+): Promise<TResponse> => {
+  const { statusCode, body } = await request(url, options);
+
+  if (statusCode !== 200) {
+    throw new Error(
+      `Failed to fetch ${url.href}, responded with ${statusCode}`
+    );
+  }
+
   try {
-    return JSON.parse(decoder.decode(concat(...parts)));
+    return JSON.parse(decoder.decode(body));
   } catch (err) {
     throw new Error(`Failed to parse the response from ${url.href}`);
   }

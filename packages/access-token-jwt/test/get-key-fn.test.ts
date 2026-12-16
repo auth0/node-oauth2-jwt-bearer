@@ -1,4 +1,6 @@
-import { exportJWK, generateKeyPair } from 'jose';
+import { exportJWK, generateKeyPair, errors } from 'jose';
+import { Agent, createServer } from 'http';
+import type { AddressInfo } from 'net';
 import nock from 'nock';
 import getKeyFn from '../src/get-key-fn';
 
@@ -58,5 +60,79 @@ describe('get-key-fn', () => {
     const getKeyC = keyFn('https://issuer.example.com/jwks2.json');
     expect(getKeyA).not.toBe(getKeyB);
     expect(getKeyB).toBe(getKeyC);
+  });
+
+  describe('fetching the JWKS', () => {
+    const uri = 'https://issuer.example.com/jwks.json';
+    const getKey = (timeoutDuration = 1000) =>
+      getKeyFn({
+        cooldownDuration: 0,
+        timeoutDuration,
+        cacheMaxAge: 1000,
+      })(uri)({ alg: 'RS256', kid: 'kid' });
+
+    it.each([204, 205, 304])(
+      'lets jose reject a %i response instead of failing to build it',
+      async (status) => {
+        nock('https://issuer.example.com/').get('/jwks.json').reply(status);
+        await expect(getKey()).rejects.toThrow(
+          'Expected 200 OK from the JSON Web Key Set HTTP response'
+        );
+      }
+    );
+
+    it('sends the JWKS request through the configured agent', async () => {
+      const { publicKey } = await generateKeyPair('RS256');
+      const publicJwk = await exportJWK(publicKey);
+      const server = createServer((req, res) => {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ keys: [{ kid: 'kid', ...publicJwk }] }));
+      });
+      await new Promise<void>((resolve) => server.listen(0, resolve));
+      const { port } = server.address() as AddressInfo;
+      const agent = new Agent();
+      // `addRequest` is how `http` hands a request to its agent (not in the typings).
+      const addRequest = jest.spyOn(agent as any, 'addRequest');
+      try {
+        const key = await getKeyFn({
+          agent,
+          cooldownDuration: 0,
+          timeoutDuration: 1000,
+          cacheMaxAge: 1000,
+        })(`http://127.0.0.1:${port}/jwks.json`)({ alg: 'RS256', kid: 'kid' });
+        expect(key.type).toBe('public');
+        expect(addRequest).toHaveBeenCalledTimes(1);
+      } finally {
+        agent.destroy();
+        server.closeAllConnections();
+        await new Promise((resolve) => server.close(resolve));
+      }
+    });
+
+    it('reports a JWKS timeout as a JWKSTimeout', async () => {
+      // nock does not honour an abort signal, so use a server that never answers.
+      const server = createServer(() => undefined);
+      await new Promise<void>((resolve) => server.listen(0, resolve));
+      const { port } = server.address() as AddressInfo;
+      try {
+        await expect(
+          getKeyFn({
+            cooldownDuration: 0,
+            timeoutDuration: 50,
+            cacheMaxAge: 1000,
+          })(`http://127.0.0.1:${port}/jwks.json`)({ alg: 'RS256', kid: 'kid' })
+        ).rejects.toBeInstanceOf(errors.JWKSTimeout);
+      } finally {
+        server.closeAllConnections();
+        await new Promise((resolve) => server.close(resolve));
+      }
+    });
+
+    it('rethrows other network errors unchanged', async () => {
+      nock('https://issuer.example.com/')
+        .get('/jwks.json')
+        .replyWithError('connection refused');
+      await expect(getKey()).rejects.toThrow('connection refused');
+    });
   });
 });

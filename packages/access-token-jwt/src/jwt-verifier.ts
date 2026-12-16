@@ -3,11 +3,14 @@ import { TextEncoder } from 'util';
 import { Agent as HttpAgent } from 'http';
 import { Agent as HttpsAgent } from 'https';
 import { jwtVerify, decodeJwt, decodeProtectedHeader, importSPKI, importJWK, createLocalJWKSet } from 'jose';
-import type { JWTPayload, JWSHeaderParameters, JWK, JSONWebKeySet, KeyLike } from 'jose';
+import type { JWTPayload, JWSHeaderParameters, JWK, JSONWebKeySet } from 'jose';
 import { InvalidTokenError, InvalidRequestError } from 'oauth2-bearer';
 import discovery from './discovery';
 import getKeyFn from './get-key-fn';
 import validate, { defaultValidators, Validators } from './validate';
+
+// jose 6 no longer exports `KeyLike`; this is the type `importSPKI` resolves to.
+type ImportedKey = Awaited<ReturnType<typeof importSPKI>>;
 
 /**
  * A static public key for asymmetric JWT verification without discovery or a
@@ -583,10 +586,10 @@ const jwtVerifier = ({
   // Lazy public key import caches — key parsing is expensive; cache once per unique key.
   // PEM strings are keyed by (pem + "\0" + alg) since the same PEM with a different
   // algorithm would produce a different CryptoKey.
-  const _pemKeyCache = new Map<string, Promise<KeyLike>>();
+  const _pemKeyCache = new Map<string, Promise<ImportedKey>>();
   // JWK and JWK Set objects are keyed by object identity via WeakMap so that they
   // can be garbage-collected when the verifier itself is no longer referenced.
-  const _jwkKeyCache = new WeakMap<object, Promise<KeyLike>>();
+  const _jwkKeyCache = new WeakMap<object, Promise<ImportedKey>>();
   const _jwkSetFnCache = new WeakMap<object, ReturnType<typeof createLocalJWKSet>>();
 
   // Helper: Early algorithm validation
@@ -713,7 +716,7 @@ const jwtVerifier = ({
               );
             }
             const importedKey = await importJWK(publicKeyValue as JWK, algValue);
-            return importedKey as KeyLike;
+            return importedKey as ImportedKey;
           })());
         }
         const importedKey = await _jwkKeyCache.get(publicKeyValue)!;
