@@ -48,6 +48,7 @@ This is an **npm-workspaces monorepo**. The three library packages layer bottom-
     ├── express-oauth2-jwt-bearer/# (PUBLISHED) the Express middleware — public API surface
     │   ├── src/                  # index.ts (auth(), claim checks), resolve-host.ts
     │   ├── README.md · EXAMPLES.md · .version   # docs + version source of truth
+    │   ├── skills/               # Agent skills, one folder per feature (e.g. mfa, organizations), each with a SKILL.md
     │   └── test/
     └── examples/                 # (unpublished) playground / example API app
 ```
@@ -76,6 +77,7 @@ This is an **npm-workspaces monorepo**. The three library packages layer bottom-
 - Keep each package's `dist/`-shipped types in sync with its runtime behavior — a changed option or export must update the TypeScript types in the same PR.
 - Keep `.version` in sync with the published package's `package.json` `"version"`.
 - Update the published package's `README.md` and `EXAMPLES.md` in the same PR when you change its public API, options, or supported integration patterns.
+- Update the matching `packages/express-oauth2-jwt-bearer/skills/<feature>/SKILL.md` in the same PR when a change alters how a feature that has a skill behaves or is used (API, options, defaults, errors, minimum version) — see [references/docs-update.md](references/docs-update.md).
 
 ### ⚠️ Ask First
 
@@ -146,6 +148,6 @@ See [references/pitfalls.md](references/pitfalls.md) for the full list with fixe
 
 ## Docs Update Rules
 
-Treat docs as a first-class deliverable: a PR that changes the published package's public API, options, or integration patterns is not complete until its `README.md` / `EXAMPLES.md` are updated in the same PR.
+Treat docs as a first-class deliverable: a PR that changes the published package's public API, options, integration patterns, or the behaviour of a feature that has a skill is not complete until its `README.md` / `EXAMPLES.md` / `skills/` are updated in the same PR.
 
-See [references/docs-update.md](references/docs-update.md) for the tracked-docs inventory and the code-to-docs mapping. Read when changing public API, config, or examples.
+See [references/docs-update.md](references/docs-update.md) for the tracked-docs inventory and the code-to-docs mapping. Read when changing public API, config, examples, or a feature that has a skill.
