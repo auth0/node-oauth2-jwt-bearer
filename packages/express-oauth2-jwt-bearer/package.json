@@ -12,7 +12,8 @@
     "build": "rollup -c"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "author": "Auth0 <support@auth0.com>",
   "homepage": "https://github.com/auth0/node-oauth2-jwt-bearer/tree/main/packages/express-oauth2-jwt-bearer",
