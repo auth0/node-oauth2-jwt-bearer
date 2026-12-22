@@ -8,6 +8,7 @@ Treat documentation as a first-class deliverable. A PR that adds or changes publ
 |-----|--------|--------|
 | `packages/express-oauth2-jwt-bearer/README.md` | Install, usage, `auth()` options, claim checks — the published package's primary docs | present |
 | `packages/express-oauth2-jwt-bearer/EXAMPLES.md` | Runnable code samples and integration patterns (scopes, claims, DPoP, custom issuers) | present |
+| `packages/express-oauth2-jwt-bearer/skills/<feature>/SKILL.md` | Agent guidance per feature (`mfa`, `organizations`): minimum version, the working call sequence, gotchas | present |
 | `packages/examples/` | Playground / example API app exercising the middleware | present |
 | Root `README.md` | Monorepo overview + package table (published vs. internal) | present |
 
@@ -25,6 +26,10 @@ This is a library/SDK; the public surface is the exports of `packages/express-oa
 | Install requirements / supported Node versions (`engines`) | express package `README.md` (install/requirements) |
 | A new integration pattern supported | `EXAMPLES.md` + the `packages/examples/` app when it warrants a runnable demo |
 | The set/status of monorepo packages | root `README.md` package table |
+| Behaviour, API, option, default, or error of a feature that has a skill | `packages/express-oauth2-jwt-bearer/skills/<feature>/SKILL.md`: code sample, Gotchas, and the **Minimum version** line (the release the change ships in) |
+| API of a feature that has a skill removed, renamed, or deprecated | `packages/express-oauth2-jwt-bearer/skills/<feature>/SKILL.md`: remove or replace every mention; a skill must never describe an API that no longer exists |
+
+Skills: edit only the affected `packages/express-oauth2-jwt-bearer/skills/<feature>/SKILL.md`. Skip it when the change doesn't alter how the feature is used (refactors, internal fixes, tests). Don't edit `metadata.library_version` in a feature PR: it tracks the released version, and keeping it in step belongs to the release/packaging work (`.shiprc` doesn't bump skills yet).
 
 > When you touch code that maps to a doc above, update that doc **in the same PR** — do not defer.
 
